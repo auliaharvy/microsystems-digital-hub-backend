@@ -11,6 +11,7 @@ require('dotenv').config();
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 const protectedRoutes = require('./routes/protected');
+const blogRoutes = require('./routes/blog');
 
 // Import middleware
 const errorHandler = require('./middleware/errorHandler');
@@ -64,6 +65,7 @@ mongoose.connect(process.env.MONGODB_URI)
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/protected', protectedRoutes);
+app.use('/api/blog', blogRoutes);
 
 // Health check route
 app.get('/api/health', (req, res) => {
