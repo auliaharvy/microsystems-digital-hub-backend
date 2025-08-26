@@ -94,20 +94,10 @@ const blogSchema = new mongoose.Schema({
     default: 0,
     min: [0, 'Likes cannot be negative']
   },
-  // Comments reference
-  comments: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Comment'
-  }],
   // Featured post
   isFeatured: {
     type: Boolean,
     default: false
-  },
-  // Allow comments
-  allowComments: {
-    type: Boolean,
-    default: true
   }
 }, {
   timestamps: true,
@@ -138,11 +128,6 @@ blogSchema.virtual('formattedDate').get(function() {
   });
 });
 // Virtual for formatted date
-blogSchema.virtual('slug').get(function() {
-    return slugify(this.title)
-});
-
-// Virtual for comment count
 blogSchema.virtual('commentCount').get(function() {
   return this.comments ? this.comments.length : 0;
 });

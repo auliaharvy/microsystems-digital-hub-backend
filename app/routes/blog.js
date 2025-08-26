@@ -65,11 +65,6 @@ const validateBlog = [
     .isBoolean()
     .withMessage('isFeatured must be a boolean'),
   
-  body('allowComments')
-    .optional()
-    .isBoolean()
-    .withMessage('allowComments must be a boolean'),
-  
   (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -224,14 +219,7 @@ router.get('/admin', authenticate, authorize('admin'), async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id)
-      .populate('author', 'firstName lastName username')
-      .populate({
-        path: 'comments',
-        populate: {
-          path: 'author',
-          select: 'firstName lastName username'
-        }
-      });
+      .populate('author', 'firstName lastName username');
 
     if (!blog) {
       return res.status(404).json({
@@ -291,7 +279,6 @@ router.post('/', authenticate, authorize('admin'), validateBlog, async (req, res
       metaImage,
       status,
       isFeatured,
-      allowComments
     } = req.body;
 
     // Check if title already exists
@@ -318,8 +305,7 @@ router.post('/', authenticate, authorize('admin'), validateBlog, async (req, res
       metaImage: metaImage || '📝',
       author: req.user._id,
       status: status || 'draft',
-      isFeatured: isFeatured || false,
-      allowComments: allowComments !== false // Default to true
+      isFeatured: isFeatured || false
     });
 
     await blog.save();
@@ -362,7 +348,6 @@ router.put('/:id', authenticate, authorize('admin'), validateBlog, async (req, r
       metaImage,
       status,
       isFeatured,
-      allowComments
     } = req.body;
 
     // Check if title already exists (excluding current blog)
@@ -394,7 +379,6 @@ router.put('/:id', authenticate, authorize('admin'), validateBlog, async (req, r
       metaImage,
       status,
       isFeatured,
-      allowComments
     };
 
     const blog = await Blog.findByIdAndUpdate(
