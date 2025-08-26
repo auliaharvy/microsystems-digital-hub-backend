@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const slugify = require('../lib/utils/slugify');
 
 const blogSchema = new mongoose.Schema({
   title: {
