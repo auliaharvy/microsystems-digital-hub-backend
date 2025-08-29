@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const slugify = require('../lib/utils/slugify');
 
 const blogSchema = new mongoose.Schema({
   title: {
@@ -34,9 +33,8 @@ const blogSchema = new mongoose.Schema({
     maxlength: [30, 'Tag cannot exceed 30 characters']
   }],
   readTime: {
-    type: String,
+    type: Number,
     required: [true, 'Read time is required'],
-    match: [/^\d+\s(min|mins|minute|minutes)$/, 'Read time must be in format "X min" or "X mins"']
   },
   image: {
     type: String,
@@ -132,7 +130,6 @@ blogSchema.virtual('commentCount').get(function() {
   return this.comments ? this.comments.length : 0;
 });
 
-// Pre-save middleware to auto-generate slug from title
 blogSchema.pre('save', function(next) {
   // Set publishedAt when status changes to published
   if (this.isModified('status') && this.status === 'published' && !this.publishedAt) {
